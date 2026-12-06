@@ -1,5 +1,5 @@
 import { Button } from "./_components/button";
-import { Specimen } from "./_components/specimen";
+import { Specimen } from "../_components/specimen";
 
 /**
  * ボタンの見た目を探索するためのページ。
