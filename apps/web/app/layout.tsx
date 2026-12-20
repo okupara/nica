@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans_JP } from "next/font/google";
+import { DM_Mono, DM_Sans, Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// 欧文。バリアブルフォントなので weight は指定しない。
+// opsz（9-40）軸も持つが、axes に足すと woff2 が 53.9KB -> 91.7KB に増える。
+// 自動の字形最適化が必要になるまでは既定の wght のみにしておく。
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// 等幅。DM Sans の対になる書体だがバリアブル版が無く、300/400/500 の
+// 静的配信しかない。weight を増やすとその数だけファイルが増えるので、
+// 実際に使っている 400 だけに絞っている（400 のみ 14.1KB / 3つ全部 42.1KB）。
+const dmMono = DM_Mono({
+  variable: "--font-dm-mono",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -35,7 +42,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${notoSansJP.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${dmMono.variable} ${notoSansJP.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
