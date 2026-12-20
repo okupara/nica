@@ -10,10 +10,14 @@ import { cn } from "@/lib/cn";
  * 標準クラスに寄せると意図と違うサイズになるので px を明示している。
  * sm の 13px は標準スケールにそもそも存在しない。
  *
- * line-height も同じ理由で px 指定。Tailwind の leading-* は spacing
- * スケール（0.25rem 刻み）由来なので 22px を素直に書けない。
- * text-* は Tailwind では line-height も一緒に設定するが、lh が
- * 必ず後ろに出力されるため上書きされる。
+ * lh 側は leading-5 / leading-5.5 / leading-6 / leading-8 でも同じ値になるが
+ * （Tailwind v4 の spacing スケールは小数倍を受け付ける）、size が px 固定で
+ * ある以上、行間だけ spacing 由来にすると --spacing の変更で崩れる。
+ * 2つの軸の値の出どころを揃えるために px で書いている。
+ *
+ * size と lh は競合しない。arbitrary な text-[Npx] は font-size しか吐かず
+ * （text-sm のような名前付きクラスと違い line-height を持たない）、
+ * クラスの出力順も tailwind-merge も、ここでは何も解決していない。
  */
 export const textVariants = cva("", {
   variants: {
@@ -32,23 +36,37 @@ export const textVariants = cva("", {
   },
   defaultVariants: {
     size: "base",
-    lh: "5.5",
+    lh: "6",
   },
 });
 
 /** 文章を入れる想定のインライン／ブロック要素だけを許可する */
 type TextElement = "p" | "span" | "div" | "label" | "strong" | "em" | "small";
 
-export type TextProps = React.ComponentProps<"p"> &
-  VariantProps<typeof textVariants> & {
-    /** 出力する要素。既定は span */
-    as?: TextElement;
-  };
+type TextOwnProps<E extends TextElement> = VariantProps<typeof textVariants> & {
+  /** 出力する要素。既定は span */
+  as?: E;
+  className?: string;
+  children?: React.ReactNode;
+};
 
-export function Text({ as = "span", className, size, lh, ...props }: TextProps) {
-  // ユニオンのままだと JSX が props を解決できないので ElementType に寄せる。
-  // 許可する要素は TextElement 側で絞っている。
-  const Component = as as React.ElementType;
+/**
+ * as に渡した要素の属性と ref がそのまま使える。
+ * as="label" なら htmlFor が通り、ref は HTMLLabelElement に推論される。
+ */
+export type TextProps<E extends TextElement = "span"> = TextOwnProps<E> &
+  Omit<React.ComponentPropsWithRef<E>, keyof TextOwnProps<E>>;
+
+export function Text<E extends TextElement = "span">({
+  as,
+  className,
+  size,
+  lh,
+  ...props
+}: TextProps<E>) {
+  // E は TextElement に縛ってあるので、ここで受け取れる要素は限られている。
+  // ジェネリクスのまま JSX に渡すと props を解決できないので ElementType に寄せる。
+  const Component = (as ?? "span") as React.ElementType;
 
   return (
     <Component
