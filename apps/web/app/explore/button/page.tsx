@@ -76,7 +76,7 @@ export default function ButtonExplorePage() {
           <Button variant="primary" className="bg-yellow-400 text-gray-iron-950 hover:bg-yellow-500">
             配色上書き
           </Button>
-          <Button className="border border-gray-iron-950 inset-shadow-[0_1px_--theme(--color-white/28%)] h-10">スキュー</Button>
+          <Button className="border border-gray-iron-950 inset-shadow-[0_1px_--theme(--color-white/28%)] h-10">内側ハイライト</Button>
         </Specimen>
 
         <Specimen label="On dark" hint="onDark prop: compoundVariants で配色を差し替え">
